@@ -20,13 +20,20 @@ import java.util.ArrayList;
 
 public class ImageGalleryActivity extends AppCompatActivity implements ImageGalleryAdapter.OnImageClickListener, ImageGalleryAdapter.ImageThumbnailLoader {
 
-    // region Member Variables
-    private ArrayList<String> mImages;
-    private String mTitle;
+    // region Constants
+    public static final String KEY_IMAGES = "KEY_IMAGES";
+    public static final String KEY_TITLE = "KEY_TITLE";
+    // endregion
 
-    private Toolbar mToolbar;
-    private RecyclerView mRecyclerView;
-    private static ImageGalleryAdapter.ImageThumbnailLoader sImageThumbnailLoader;
+    // region Views
+    private Toolbar toolbar;
+    private RecyclerView recyclerView;
+    // endregion
+
+    // region Member Variables
+    private ArrayList<String> images;
+    private String title;
+    private static ImageGalleryAdapter.ImageThumbnailLoader imageThumbnailLoader;
     // endregion
 
     // region Lifecycle Methods
@@ -38,8 +45,8 @@ public class ImageGalleryActivity extends AppCompatActivity implements ImageGall
         if (intent != null) {
             Bundle extras = intent.getExtras();
             if (extras != null) {
-                mImages = extras.getStringArrayList("images");
-                mTitle = extras.getString("title");
+                images = extras.getStringArrayList(KEY_IMAGES);
+                title = extras.getString(KEY_TITLE);
             }
         }
 
@@ -47,11 +54,11 @@ public class ImageGalleryActivity extends AppCompatActivity implements ImageGall
 
         bindViews();
 
-        setSupportActionBar(mToolbar);
+        setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
-            actionBar.setTitle(mTitle);
+            actionBar.setTitle(title);
         }
 
         setUpRecyclerView();
@@ -78,10 +85,10 @@ public class ImageGalleryActivity extends AppCompatActivity implements ImageGall
     @Override
     public void onImageClick(int position) {
         Intent intent = new Intent(ImageGalleryActivity.this, FullScreenImageGalleryActivity.class);
-
-        intent.putStringArrayListExtra("images", mImages);
-        intent.putExtra("position", position);
-
+        Bundle bundle = new Bundle();
+        bundle.putStringArrayList(FullScreenImageGalleryActivity.KEY_IMAGES, images);
+        bundle.putInt(FullScreenImageGalleryActivity.KEY_POSITION, position);
+        intent.putExtras(bundle);
         startActivity(intent);
     }
     // endregion
@@ -89,14 +96,14 @@ public class ImageGalleryActivity extends AppCompatActivity implements ImageGall
     // region ImageGalleryAdapter.ImageThumbnailLoader Methods
     @Override
     public void loadImageThumbnail(ImageView iv, String imageUrl, int dimension) {
-        sImageThumbnailLoader.loadImageThumbnail(iv, imageUrl, dimension);
+        imageThumbnailLoader.loadImageThumbnail(iv, imageUrl, dimension);
     }
     // endregion
 
     // region Helper Methods
     private void bindViews() {
-        mRecyclerView = (RecyclerView) findViewById(R.id.rv);
-        mToolbar = (Toolbar) findViewById(R.id.toolbar);
+        recyclerView = (RecyclerView) findViewById(R.id.rv);
+        toolbar = (Toolbar) findViewById(R.id.toolbar);
     }
 
     private void setUpRecyclerView() {
@@ -107,17 +114,17 @@ public class ImageGalleryActivity extends AppCompatActivity implements ImageGall
             numOfColumns = 3;
         }
 
-        mRecyclerView.setLayoutManager(new GridLayoutManager(ImageGalleryActivity.this, numOfColumns));
-        mRecyclerView.addItemDecoration(new GridSpacesItemDecoration(ImageGalleryUtils.dp2px(this, 2), numOfColumns));
-        ImageGalleryAdapter imageGalleryAdapter = new ImageGalleryAdapter(mImages);
+        recyclerView.setLayoutManager(new GridLayoutManager(ImageGalleryActivity.this, numOfColumns));
+        recyclerView.addItemDecoration(new GridSpacesItemDecoration(ImageGalleryUtils.dp2px(this, 2), numOfColumns));
+        ImageGalleryAdapter imageGalleryAdapter = new ImageGalleryAdapter(images);
         imageGalleryAdapter.setOnImageClickListener(this);
         imageGalleryAdapter.setImageThumbnailLoader(this);
 
-        mRecyclerView.setAdapter(imageGalleryAdapter);
+        recyclerView.setAdapter(imageGalleryAdapter);
     }
 
     public static void setImageThumbnailLoader(ImageGalleryAdapter.ImageThumbnailLoader loader) {
-        sImageThumbnailLoader = loader;
+        imageThumbnailLoader = loader;
     }
     // endregion
 }
